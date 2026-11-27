@@ -75,18 +75,18 @@ function toast(m,n){var t=$('toast');t.innerHTML=m+(n?'<small>'+n+'</small>':'')
 var NAV={
  candidate:[
   ['Getting started',[['landing','Landing','user'],['signup','Sign up','user'],['c-inst','Verify: institution','shield'],['c-type','Pick your type','swapuser'],['c-work','Verify: full-time','shield'],['c-free','Verify: freelancer','shield'],['c-intern','Verify: intern','shield'],['c-wait','Waitlist','lock'],['c-rej','Not verified','lock'],['c-choice','Build your profile','file'],['c-auto','Profile from documents','file'],['c-manual','Write your card','edit']]],
-  ['The app',[['discover','Discover','discover'],['jobs','Jobs','file'],['requests','Requests','swap'],['matches','Matches','pair'],['chat','Chat','chat'],['account','Account','user']]],
+  ['The app',[['discover','Discover','discover'],['jobs','Jobs','file'],['requests','Requests','swap'],['matches','Matches','pair'],['chat','Chat','chat'],['blogs','Blogs','edit'],['account','Account','user']]],
   ['Screens',[['profile','Company profile','grid'],['reveal','Match reveal','star'],['hire','Hire announcement','check'],['counter','Live counter','grid']]],
   ['Pop-ups',[['m:filters','Filters','filter'],['m:rules','How Credits work','coin'],['m:badge','Recruiter badge','star'],['m:fit','Match breakdown','pair'],['m:jd','Job description','file'],['m:report','Report an account','flag']]]
  ],
  employer:[
   ['Getting started',[['landing','Landing','user'],['signup','Sign up','user'],['e-type','Choose type','swapuser'],['e-co','Registered company','shield'],['e-ladder','Founder','shield'],['e-wait','Waitlist','lock'],['e-rej','Not verified','lock']]],
-  ['The app',[['discover','Discover','discover'],['postjob','Post a job','plus'],['jobs','My jobs','file'],['requests','Requests','swap'],['matches','Matches','pair'],['chat','Chat','chat'],['account','Account','user']]],
+  ['The app',[['discover','Discover','discover'],['postjob','Post a job','plus'],['jobs','My jobs','file'],['requests','Requests','swap'],['matches','Matches','pair'],['chat','Chat','chat'],['blogs','Blogs','edit'],['account','Account','user']]],
   ['Screens',[['profile','Candidate profile','grid'],['reveal','Match reveal','star'],['hire','Hire announcement','check'],['tier','Badge unlocked','star'],['counter','Live counter','grid']]],
   ['Pop-ups',[['m:filters','Filters','filter'],['m:rules','How Credits work','coin'],['m:fit','Match breakdown','pair'],['m:notes','Private notes','note'],['m:meeting','Schedule a meeting','cal'],['m:report','Report an account','flag']]]
  ]
 };
-var TITLES={jobs:'Jobs',postjob:'Post a job',invite:'Invite a friend',discover:'Discover',requests:'Requests',matches:'Matches',chat:'Chat',account:'Account',profile:null,reveal:'Match',hire:'Hire announced',edit:'Edit profile',resumes:'Resumes',verif:'Verification',blocks:'Hide and block',help:'Help center',manage:'Manage account',warning:'Warnings and suspension'};
+var TITLES={blogs:'Blogs',jobs:'Jobs',postjob:'Post a job',invite:'Invite a friend',discover:'Discover',requests:'Requests',matches:'Matches',chat:'Chat',account:'Account',profile:null,reveal:'Match',hire:'Hire announced',edit:'Edit profile',resumes:'Resumes',verif:'Verification',blocks:'Hide and block',help:'Help center',manage:'Manage account',warning:'Warnings and suspension'};
 var BARE=['landing','auth','login','c-inst','c-type','c-work','c-free','c-intern','c-wait','c-choice','c-auto','c-manual','e-type','e-co','e-ladder','e-wait','e-rej','c-rej','signup','reveal','hire','tier','counter'];
 function isNarrow(){return window.innerWidth<1000}
 function toggleNav(){if(!signedIn)return;if(isNarrow()){document.body.classList.toggle('navopen');return}document.body.classList.toggle('noside');var h=document.body.classList.contains('noside');try{window.dispatchEvent(new Event('resize'))}catch(e){}}
@@ -1727,3 +1727,15 @@ draw();
 sideCard=function(k,sz){var L=deck(),n=L.length,d0=k-ST.idx[R]%Math.max(n,1),side=d0<0?Math.floor((n-1)/2):Math.ceil((n-1)/2);if(n<2||Math.abs(d0)>side)return '';var j=((k%n)+n)%n,x=L[j],d=k-ST.idx[R]%n;return '<button class="scard '+sz+(d<0?' lf':' rt')+'" aria-label="Show '+x.name+'" onclick="slideTo('+d+')"><div class="sh"><div class="avatar" style="background:'+x.color+'">'+x.ini+'</div><span class="fit">'+x.fit+'% match</span><div class="nm">'+x.name+'</div><div class="sb">'+x.sub+'</div></div><div class="sbd"><i></i><i></i><i></i><div class="tl"><u></u><u></u></div><div class="tl"><u></u><u></u></div></div></button>'}
 dEdges=function(){return ''};
 draw();
+
+/* ---------- blogs (both roles) ---------- */
+function blogEsc(s){return String(s||'').replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function blogList(){try{return JSON.parse(localStorage.getItem('role_blogs')||'[]')}catch(e){return []}}
+function blogSave(L){try{localStorage.setItem('role_blogs',JSON.stringify(L))}catch(e){}}
+function blogAdd(){var t=$('blogTitle'),b=$('blogBody'),title=(t.value||'').trim(),body=(b.value||'').trim();
+ if(!title||!body){toast('Add a title and some text first.');return}
+ var L=blogList();L.unshift({id:Date.now(),title:title,body:body,by:R==='candidate'?'Job seeker':'Recruiter',at:new Date().toLocaleDateString()});blogSave(L);toast('Blog published.');draw()}
+function blogDel(id){blogSave(blogList().filter(function(x){return x.id!==id}));toast('Blog deleted.');draw()}
+SCREENS['blogs']=function(){var L=blogList();
+ return '<div class="wrap" style="max-width:820px"><div class="panel"><div class="fld"><label>Title</label><input id="blogTitle" placeholder="Give your blog a title"></div><div class="fld mt12"><label>Write your blog</label><textarea id="blogBody" rows="6" placeholder="Share an update, a tip or a story" style="width:100%"></textarea></div><button class="btn mt12" onclick="blogAdd()">Publish blog</button></div>'+
+ (L.length?L.map(function(x){return '<div class="panel mt16"><div class="row" style="justify-content:space-between;gap:12px"><div class="t" style="font-weight:600;font-size:18px">'+blogEsc(x.title)+'</div><button class="mini" onclick="blogDel('+x.id+')">Delete</button></div><div class="s" style="color:var(--text-2);margin:4px 0 8px">'+blogEsc(x.by)+' · '+blogEsc(x.at)+'</div><div style="white-space:pre-wrap">'+blogEsc(x.body)+'</div></div>'}).join(''):'<div class="panel mt16" style="color:var(--text-2)">No blogs yet. Write the first one above.</div>')+'</div>'};
